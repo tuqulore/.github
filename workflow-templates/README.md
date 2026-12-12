@@ -50,7 +50,7 @@ dispatch には `actions: write` が必要だが、この権限は `pnpm install
 
 #### 利用側のリポジトリでの注意
 
-- **必須チェック名**: ruleset の必須チェックにはジョブ名を指定する。CI テンプレートではジョブ名 `ci` がチェック名になる。`workflow_dispatch` で起動した実行のチェックも、push で起動した実行と同じ名前でコミットに付く。`dispatch` ジョブは必須チェックに含めない (dispatch しない実行ではスキップされる)。
+- **必須チェック名**: ruleset の必須チェックには `ci` を指定する。push で起動した実行では、ジョブ `ci` のチェックがそのまま PR のチェックになる。`workflow_dispatch` で起動した実行のジョブのチェックは PR のチェックとして扱われないため、`status-pending` / `status` ジョブが同じ名前 `ci` の commit status を対象コミットに付ける (実行中は pending、終了後に success / failure)。ruleset で必須チェックの提供元 (source) を限定している場合は、commit status も受け付ける設定 (任意の提供元) にする。`dispatch` / `status-pending` / `status` ジョブは必須チェックに含めない (該当しない実行ではスキップされる)。
 - **`workflow_dispatch` トリガー**: dispatch 先のワークフローの `on:` に `workflow_dispatch:` が必要。CI テンプレートには追加済み。CI のワークフローファイル名を `ci.yml` から変えた場合は、`release.yml` / `publish.yml` の `dispatch-ci` ジョブの `CI_WORKFLOW` も合わせて書き換える。
 - **`actions: write` 権限**: dispatch するジョブだけに `actions: write` を渡す。各テンプレートの `dispatch` / `dispatch-ci` ジョブに設定済み。
 - **`format` の出力 `pushed`**: `format` アクション自体は dispatch しない。CI テンプレートでは `ci` ジョブの出力として `pushed` を受け渡し、`dispatch` ジョブがそれを見て起動する。既存のワークフローで `format` の SHA pin を更新するだけでは dispatch されないので、CI テンプレートに合わせて `dispatch` ジョブなどを追加する。
@@ -84,7 +84,8 @@ dispatch には `actions: write` が必要だが、この権限は `pnpm install
 
 - 起動: 全ブランチ push (タグ push は `tags-ignore: '**'` で除外)、および `workflow_dispatch` (format アクションの自動コミット後の再起動、`release.yml` / `publish.yml` からの起動、手動実行)。
 - 編集ポイント: `pnpm lint` / `pnpm test` 行はリポジトリの構成に合わせて編集する (例: `pnpm -r lint` / `pnpm -r test`、または不要な行を削除)。
-- 権限: `ci` ジョブは `contents: write` (format アクションが差分を自動コミットして push するため)。`dispatch` ジョブは `actions: write` のみ (自動コミット後にこのワークフロー自身を `workflow_dispatch` で起動するため)。
+- 権限: `ci` ジョブは `contents: write` (format アクションが差分を自動コミットして push するため)。`dispatch` ジョブは `actions: write` のみ (自動コミット後にこのワークフロー自身を `workflow_dispatch` で起動するため)。`status-pending` / `status` ジョブは `statuses: write` のみ (`workflow_dispatch` で起動した実行の結果を commit status `ci` として付けるため)。`statuses: write` を `ci` ジョブに渡すと、侵害された依存パッケージが任意のコミットに成功の status を付けて必須チェックをすり抜けられるため、依存パッケージのコードを実行しないジョブに分けている。
+- commit status の注意: `workflow_dispatch` で起動した実行がキャンセルされた場合は結果を付けない (後続の push で古くなったコミットに対する実行のため)。最新のコミットに対する実行を手動でキャンセルした場合は pending のまま残るので、再実行する。
 - 同時実行: 同じブランチの実行は 1 つにまとめる。push で起動した実行は、同じブランチで進行中の実行をキャンセルする。`workflow_dispatch` で起動した実行は進行中の実行をキャンセルせず、終了を待ってから始まる。`dispatch` ジョブが dispatch した直後に、dispatch 元の実行がキャンセル扱いになるのを避けるため。dispatch された実行は、その後の push による実行にキャンセルされる (古いコミットに対する実行のため問題ない)。
 
 ### `release.yml`
