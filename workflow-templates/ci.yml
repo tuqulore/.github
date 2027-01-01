@@ -16,11 +16,11 @@ jobs:
     outputs:
       pushed: ${{ steps.format.outputs.pushed }}
     steps:
-      - uses: tuqulore/.github/setup@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/setup@ee099da21f64f1d7db9cd3aed44762d1b90268aa # main
       # pnpm スクリプトはリポジトリに合わせて編集する (例: pnpm -r lint / pnpm -r test、または不要なら削除)
       - run: pnpm lint
       - run: pnpm test
-      - uses: tuqulore/.github/format@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/format@ee099da21f64f1d7db9cd3aed44762d1b90268aa # main
         id: format
 
   # GITHUB_TOKEN による push では他のワークフローが起動しないため、format の自動コミットに対して
