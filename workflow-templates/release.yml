@@ -23,11 +23,11 @@ jobs:
   release:
     runs-on: ubuntu-26.04
     steps:
-      - uses: tuqulore/.github/setup@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/setup@ee099da21f64f1d7db9cd3aed44762d1b90268aa # main
         with:
           fetch-depth: 0
 
-      - uses: tuqulore/.github/configure-git@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/configure-git@ee099da21f64f1d7db9cd3aed44762d1b90268aa # main
 
       - name: Find previous release tag
         id: previous-tag
@@ -47,7 +47,7 @@ jobs:
           fi
           echo "url=${URL}" >> "$GITHUB_OUTPUT"
 
-      - uses: tuqulore/.github/bump-and-pr@cc8a49114d24092c90de619edef3518534fb074e # main
+      - uses: tuqulore/.github/bump-and-pr@ee099da21f64f1d7db9cd3aed44762d1b90268aa # main
         with:
           branch: release
           bump-command: pnpm packages:bump-version ${{ inputs.semver }} --yes --no-git-tag-version
